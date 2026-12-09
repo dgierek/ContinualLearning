@@ -35,7 +35,7 @@ def resample_cv(voltage, current, target_len=TARGET_LEN):
     v_res = np.concatenate([v_f_uni, v_r_uni[::-1]])
     i_res = np.concatenate([i_f_uni, i_r_uni[::-1]])
 
-    return torch.tensor(v_res, dtype=torch.float64), torch.tensor(i_res, dtype=torch.float64)
+    return torch.tensor(v_res, dtype=torch.float32), torch.tensor(i_res, dtype=torch.float32)
 
 def load_cv_file(path):
     # Skip metadata lines
@@ -94,7 +94,7 @@ for label, substance in substances.items():
             "labels"   : labels,
             "label_map": substances
         },
-        rf"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\experiental_data_processed\{substance}.pt"
+        rf"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\experimental_data_processed\{substance}.pt"
     )
     print('Curves in ',substance,':', len(curves))
     print('Orginal average curve lenght:', np.mean(length))

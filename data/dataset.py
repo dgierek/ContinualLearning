@@ -1,5 +1,5 @@
 import torch
-from data import synthetic_k0_E0_joint
+from data import synthetic_k0_E0_joint, synthetic_k0_E0_Ru_join
 
 
 class CVDataset(torch.utils.data.Dataset):
@@ -29,7 +29,7 @@ def load_training_data(experimental_data):
       substance1_train = load_task(
         fr"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\experimental_joint_datasets\FcMeOH_joint_train.pt")
       substance2_train = load_task(
-        fr"CC:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\experimental_joint_datasets\FeCl2_joint_train.pt")
+        fr"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\experimental_joint_datasets\FeCl2_joint_train.pt")
       substance3_train = load_task(
         fr"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\experimental_joint_datasets\Syringaldazine_joint_train.pt")
 
@@ -93,3 +93,24 @@ def load_synthetic_k0_E0_test_data():
     substance3_test = load_task(synthetic_k0_E0_joint + r"\substance3_joint_test.pt")
 
     return substance0_test, substance1_test, substance2_test, substance3_test
+
+
+def load_synthetic_k0_E0_Ru_data():
+  substance0_train = load_task(synthetic_k0_E0_Ru_join + r"\substance0_joint_train.pt")
+  substance1_train = load_task(synthetic_k0_E0_Ru_join + r"\substance1_joint_train.pt")
+  substance2_train = load_task(synthetic_k0_E0_Ru_join + r"\substance2_joint_train.pt")
+  substance3_train = load_task(synthetic_k0_E0_Ru_join + r"\substance3_joint_train.pt")
+
+  substance0_test, substance1_test, substance2_test, substance3_test = load_synthetic_k0_E0_test_data()
+
+  return (substance0_train, substance1_train, substance2_train, substance3_train,
+          substance0_test, substance1_test, substance2_test, substance3_test)
+
+
+def load_synthetic_k0_E0_Ru__test_data():
+  substance0_test = load_task(synthetic_k0_E0_Ru_join + r"\substance0_joint_test.pt")
+  substance1_test = load_task(synthetic_k0_E0_Ru_join + r"\substance1_joint_test.pt")
+  substance2_test = load_task(synthetic_k0_E0_Ru_join + r"\substance2_joint_test.pt")
+  substance3_test = load_task(synthetic_k0_E0_Ru_join + r"\substance3_joint_test.pt")
+
+  return substance0_test, substance1_test, substance2_test, substance3_test

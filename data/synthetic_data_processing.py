@@ -1,10 +1,10 @@
 import pandas as pd
-from data import synthetic_k0_E0_raw
+from data import synthetic_k0_E0_raw, synthetic_k0_E0_Ru_raw
 import torch
 import numpy as np
 
-root = synthetic_k0_E0_raw
-out_dir = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_processed"
+root = synthetic_k0_E0_Ru_raw
+out_dir = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_Ru_processed"
 
 labels = [0, 1, 2, 3]
 

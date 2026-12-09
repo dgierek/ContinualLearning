@@ -3,11 +3,10 @@ from torch.utils.data import ConcatDataset
 
 from analysis.plotting import plot_training_history
 from train_standard import train_standard
-from data.dataset import load_training_data, load_synthetic_k0_E0_data
+from data.dataset import load_training_data, load_synthetic_k0_E0_data, load_synthetic_k0_E0_Ru_data
 
 if __name__ == "__main__":
 
-    experimental_data = False
     epochs=100
 
     (substance0_train, substance1_train, substance2_train, substance3_train,
@@ -16,7 +15,7 @@ if __name__ == "__main__":
     training_dataset = ConcatDataset([substance0_train, substance1_train, substance2_train, substance3_train])
     test_dataset = ConcatDataset([substance0_test, substance1_test, substance2_test, substance3_test])
 
-    dataset_desc = "dataset_Synthetic_k0_E0"
+    dataset_desc = "E0_k0"
 
     num_classes = 4
     sample_x, _ = substance0_train[0]

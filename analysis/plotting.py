@@ -97,5 +97,6 @@ if __name__ == "__main__":
     #
     # plot_training_history(history)
 
-    runs_history = torch.load(r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\training\results\EWC_baseline_runs_history_E0_k0_lambda_e10_runs_100.pt")
+    runs_history = torch.load(
+        r"/training/results/EWC_baseline_E0_k0/EWC_baseline_runs_history_E0_k0_lambda_e10_runs_100.pt")
     plot_model_testing_accuracies_CL_scenario(runs_history)

@@ -4,7 +4,7 @@ import os
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 
-from data import load_substance, synthetic_k0_E0
+from data import load_substance, synthetic_k0_E0, synthetic_k0_E0_Ru
 from analysis.plotting import set_standard_plot_params
 
 set_standard_plot_params()
@@ -60,8 +60,8 @@ def augment_curve(curve, i):
 
 if __name__ == "__main__":
 
-    base_dir = synthetic_k0_E0
-    out_dir  = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_joint_datasets"
+    base_dir = synthetic_k0_E0_Ru
+    out_dir  = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_Ru_joint_datasets"
 
     os.makedirs(out_dir, exist_ok=True)
 
