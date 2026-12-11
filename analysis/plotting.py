@@ -14,6 +14,7 @@ def set_standard_plot_params():
 
 def plot_training_history(history, save_path = '', logscale=False):
     set_standard_plot_params()
+    wspace = 0.3
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 7.5))
 
     ax1.plot(history['training_loss'], label='Training')
@@ -35,8 +36,10 @@ def plot_training_history(history, save_path = '', logscale=False):
     if logscale:
         ax1.set_yscale('log')
         ax2.set_yscale('log')
+        wspace=0.37
 
-    plt.subplots_adjust(wspace=0.3)
+
+    plt.subplots_adjust(wspace=wspace)
     if save_path:
         plt.savefig(save_path)
     plt.show(block=True)

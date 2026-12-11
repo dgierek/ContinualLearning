@@ -4,7 +4,7 @@ import numpy as np
 
 criterion = torch.nn.CrossEntropyLoss()
 
-def evaluate(model, test_dataset):
+def evaluate(model, test_dataset, criterion):
     # calculating test loss/accuracy
     model.eval()
 
@@ -125,3 +125,98 @@ def train_one_epoch_ewc(model, dataloader, optimizer, device, ewc_list, lambda_e
 
     # Average loss over batches, accuracy over all samples
     return total_loss / len(dataloader), correct / total
+
+def train_one_epoch_ewc_first_session(model, dataloader, optimizer, device, criterion, task_classes, masking=True):
+    model.train()
+
+    total_loss = 0.0  # Accumulate batch losses
+    correct = 0  # Count correct predictions
+    total = 0  # Count total samples
+
+    task_classes = torch.tensor(task_classes, device=device)
+
+    for x, y in dataloader:
+        x, y = x.to(device), y.to(device)
+
+        optimizer.zero_grad()
+        logits = model(x)
+        if masking:
+            # Keep only logits belonging to the current task
+            task_logits = logits[:, task_classes]
+            # Cross Entropy now acts as if this were a 2-class classifier
+            # None adds dimensions so PyTorch broadcasts the comparison across every label and every class
+            y_local = (y[:, None] == task_classes[None, :]).long().argmax(dim=1)
+        else:
+            task_logits = logits
+            y_local=y
+
+        loss = criterion(task_logits, y_local)
+
+        loss.backward()
+
+        optimizer.step()
+
+        # Track loss
+        total_loss += loss.item()
+
+        # Compute predictions: argmax over class dimension
+        preds = task_logits.argmax(dim=1)
+
+        # Count correct predictions
+        correct += (preds == y_local).sum().item()
+        total += y_local.size(0)
+
+    # Average loss over batches, accuracy over all samples
+    return total_loss / len(dataloader), correct / total
+
+def train_one_epoch_ewc_second_session(model, dataloader, optimizer, device, criterion, task_classes, lambda_ewc,
+                                       ewc=[], masking=True):
+    model.train()
+
+    total_loss = 0.0  # Accumulate batch losses
+    correct = 0  # Count correct predictions
+    total = 0  # Count total samples
+
+    task_classes = torch.tensor(task_classes, device=device)
+
+    for x, y in dataloader:
+        x, y = x.to(device), y.to(device)
+
+        optimizer.zero_grad()
+        logits = model(x)
+        if masking:
+            # Keep only logits belonging to the current task
+            task_logits = logits[:, task_classes]
+            # Cross Entropy now acts as if this were a 2-class classifier
+            # None adds dimensions so PyTorch broadcasts the comparison across every label and every class
+            y_local = (y[:, None] == task_classes[None, :]).long().argmax(dim=1)
+        else:
+            task_logits = logits
+            y_local=y
+
+        loss = criterion(task_logits, y_local)
+
+        if ewc:
+            reg = ewc.penalty(model)
+            # print('Standard loss', loss)
+            # print('EWC loss', reg)
+            loss += 0.5 * lambda_ewc * reg
+            # print('Total loss', loss)
+
+        loss.backward()
+
+        optimizer.step()
+
+        # Track loss
+        total_loss += loss.item()
+
+        # Compute predictions: argmax over class dimension
+        preds = task_logits.argmax(dim=1)
+
+        # Count correct predictions
+        correct += (preds == y_local).sum().item()
+        total += y_local.size(0)
+
+    # Average loss over batches, accuracy over all samples
+    return total_loss / len(dataloader), correct / total
+

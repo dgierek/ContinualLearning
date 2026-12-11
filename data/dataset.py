@@ -1,5 +1,5 @@
 import torch
-from data import synthetic_k0_E0_joint, synthetic_k0_E0_Ru_join
+from data import synthetic_k0_E0_joint, synthetic_k0_E0_Ru_join, synthetic_k0_E0_without_augmentation_joint
 
 
 class CVDataset(torch.utils.data.Dataset):
@@ -101,16 +101,36 @@ def load_synthetic_k0_E0_Ru_data():
   substance2_train = load_task(synthetic_k0_E0_Ru_join + r"\substance2_joint_train.pt")
   substance3_train = load_task(synthetic_k0_E0_Ru_join + r"\substance3_joint_train.pt")
 
-  substance0_test, substance1_test, substance2_test, substance3_test = load_synthetic_k0_E0_test_data()
+  substance0_test, substance1_test, substance2_test, substance3_test = load_synthetic_k0_E0_Ru_test_data()
 
   return (substance0_train, substance1_train, substance2_train, substance3_train,
           substance0_test, substance1_test, substance2_test, substance3_test)
 
 
-def load_synthetic_k0_E0_Ru__test_data():
+def load_synthetic_k0_E0_Ru_test_data():
   substance0_test = load_task(synthetic_k0_E0_Ru_join + r"\substance0_joint_test.pt")
   substance1_test = load_task(synthetic_k0_E0_Ru_join + r"\substance1_joint_test.pt")
   substance2_test = load_task(synthetic_k0_E0_Ru_join + r"\substance2_joint_test.pt")
   substance3_test = load_task(synthetic_k0_E0_Ru_join + r"\substance3_joint_test.pt")
 
   return substance0_test, substance1_test, substance2_test, substance3_test
+
+def load_synthetic_k0_E0_without_augmentation_data():
+    substance0_train = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance0_joint_train.pt")
+    substance1_train = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance1_joint_train.pt")
+    substance2_train = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance2_joint_train.pt")
+    substance3_train = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance3_joint_train.pt")
+
+    substance0_test, substance1_test, substance2_test, substance3_test = load_synthetic_k0_E0_without_augmentation_test_data()
+
+    return (substance0_train, substance1_train, substance2_train, substance3_train,
+            substance0_test, substance1_test, substance2_test, substance3_test)
+
+
+def load_synthetic_k0_E0_without_augmentation_test_data():
+    substance0_test = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance0_joint_test.pt")
+    substance1_test = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance1_joint_test.pt")
+    substance2_test = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance2_joint_test.pt")
+    substance3_test = load_task(synthetic_k0_E0_without_augmentation_joint + r"\substance3_joint_test.pt")
+
+    return substance0_test, substance1_test, substance2_test, substance3_test

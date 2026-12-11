@@ -60,8 +60,10 @@ def augment_curve(curve, i):
 
 if __name__ == "__main__":
 
-    base_dir = synthetic_k0_E0_Ru
-    out_dir  = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_Ru_joint_datasets"
+    base_dir = synthetic_k0_E0
+    out_dir  = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_joint_without_augmentation"
+
+    augmentation = False
 
     os.makedirs(out_dir, exist_ok=True)
 
@@ -95,6 +97,7 @@ if __name__ == "__main__":
         )
 
         normalised_test_curves = []
+
         augmented_train_curves = []
         augmented_train_labels = []
         # for visualisation:
@@ -107,59 +110,62 @@ if __name__ == "__main__":
         for c, lbl in zip(train_curves, train_labels):
             c_norm = normalize_curve(c)
 
-            if i==0:
-                curv_evolution.append(c)
-                curv_evolution.append(c_norm)
-
             augmented_train_curves.append(c_norm)
             augmented_train_labels.append(lbl)
 
-            for _ in range(3):
-                augmented_train_curves.append(
-                    augment_curve(c_norm.clone(), i)
-                )
-                i=1
-                augmented_train_labels.append(lbl)
+            if augmentation:
+                if i==0:
+                    curv_evolution.append(c)
+                    curv_evolution.append(c_norm)
 
-        plt.plot(curv_evolution[0][0], curv_evolution[0][1] * 1.e6, label='Original curve')
-        plt.xlabel("Voltage [V]")
-        plt.ylabel("Current [$\mu$A]")
-        plt.show(block=True)
 
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+                for _ in range(3):
+                    augmented_train_curves.append(
+                        augment_curve(c_norm.clone(), i)
+                    )
+                    i=1
+                    augmented_train_labels.append(lbl)
+        if augmentation:
+            plt.plot(curv_evolution[0][0], curv_evolution[0][1] * 1.e6, label='Original curve')
+            plt.xlabel("Voltage [V]")
+            plt.ylabel("Current [$\mu$A]")
+            plt.show(block=True)
 
-        labels = [
-            'Normalisation',
-            'Gaussian noise',
-            'Horizontal shift',
-            'Vertical scaling',
-            'Vertical shift'
-        ]
+            fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
-        # Full plot
-        for i, label in zip(range(1, 6), labels):
-            ax1.plot(curv_evolution[i][0], curv_evolution[i][1], label=label)
+            labels = [
+                'Normalisation',
+                'Gaussian noise',
+                'Horizontal shift',
+                'Vertical scaling',
+                'Vertical shift'
+            ]
 
-        ax1.set_xlabel("Voltage [V]")
-        ax1.set_ylabel("Normalised current")
-        ax1.set_title('A', fontweight='bold', loc='left')
-        ax1.legend()
+            # Full plot
+            for i, label in zip(range(1, 6), labels):
+                ax1.plot(curv_evolution[i][0], curv_evolution[i][1], label=label)
 
-        # Zoomed plot
-        for i, label in zip(range(1, 6), labels):
-            ax2.plot(curv_evolution[i][0], curv_evolution[i][1], label=label, lw=2.5)
+            ax1.set_xlabel("Voltage [V]")
+            ax1.set_ylabel("Normalised current")
+            ax1.set_title('A', fontweight='bold', loc='left')
+            ax1.legend()
 
-        # === Choose your zoom region here ===
-        ax2.set_xlim(0.33, 0.42)
-        ax2.set_ylim(0.7, 0.83)
-        # ====================================
+            # Zoomed plot
+            for i, label in zip(range(1, 6), labels):
+                ax2.plot(curv_evolution[i][0], curv_evolution[i][1], label=label, lw=2.5)
 
-        ax2.set_xlabel("Voltage [V]")
-        # ax2.set_ylabel("Normalised current")
-        ax2.set_title('B', fontweight='bold', loc='left')
+            # === Choose your zoom region here ===
+            ax2.set_xlim(0.33, 0.42)
+            ax2.set_ylim(0.7, 0.83)
+            # ====================================
 
-        plt.tight_layout()
-        plt.show(block=True)
+            ax2.set_xlabel("Voltage [V]")
+            # ax2.set_ylabel("Normalised current")
+            ax2.set_title('B', fontweight='bold', loc='left')
+
+            plt.tight_layout()
+            plt.show(block=True)
+
 
         # Save train file
         out_train = os.path.join(out_dir, f"substance{substance_id}_joint_train.pt")

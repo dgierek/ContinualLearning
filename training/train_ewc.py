@@ -3,7 +3,8 @@ from torch.utils.data import DataLoader, ConcatDataset
 from models.small_net import CVMidNet, print_model_info
 from training.run_joint_training import debug_predictions
 from training.train_none import evaluate
-from training.trainer import train_one_epoch_ewc
+from training.trainer import train_one_epoch_ewc, train_one_epoch_ewc_first_session, train_one_epoch_ewc_second_session
+from training.trainer import evaluate as trainer_evaluate
 
 
 class EWC:
@@ -114,3 +115,104 @@ def train_ewc(context_datasets, test_datasets, num_classes, criterion, lambda_ew
       debug_predictions(model, test_datasets[eval_id], device)
 
   return model, history
+
+
+def train_ewc_first_session(train_dataset, test_dataset, num_classes, criterion, task_classes, epochs=20,
+              in_channels=1, lr=1e-3):
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    # Initialize model
+    model = CVMidNet(in_channels=in_channels, num_classes=num_classes).to(device)
+
+    print_model_info(model)
+
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+
+    history = {
+      'test_accuracy': [],
+      'training_loss': [],
+      'testing_loss': [],
+      'training_accuracy': [],
+      'testing_accuracy': []
+    }
+
+    loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
+    test_loader = DataLoader(test_dataset, batch_size=8, shuffle=False)
+
+    # Scheduler for changing learning rate
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+      optimizer,
+      mode="min",
+      factor=0.8,  # halve LR
+      patience=5,  # wait 5 epochs with no improvement
+    )
+
+    for epoch in range(epochs):
+      loss, acc = train_one_epoch_ewc_first_session(model, loader, optimizer, device, criterion, task_classes)
+      current_lr = optimizer.param_groups[0]['lr']
+      scheduler.step(loss)
+      print(f"  Epoch {epoch + 1}: loss={loss:.4f}, acc={acc:.4f}, lr={current_lr:.4f}")
+      history['training_loss'].append(loss)
+      history['training_accuracy'].append(acc)
+
+      test_loss, test_acc = trainer_evaluate(model, test_dataset, criterion)
+      history['testing_loss'].append(test_loss)
+      history['testing_accuracy'].append(test_acc)
+
+      debug_predictions(model, test_dataset, device)
+
+
+
+    # build EWC object for this task
+    # ewc_list.append(EWC(model, loader, device, criterion))
+    ewc = (EWC(model, test_loader, device, criterion))
+
+    return model, history, ewc
+
+
+def train_ewc_second_session(model, train_dataset, test_dataset, criterion, task_classes, lambda_ewc, ewc,
+                             epochs=20, lr=1e-3):
+  device = "cuda" if torch.cuda.is_available() else "cpu"
+
+  print_model_info(model)
+
+  optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+
+  history = {
+    'test_accuracy'    : [],
+    'training_loss'    : [],
+    'testing_loss'     : [],
+    'training_accuracy': [],
+    'testing_accuracy' : []
+  }
+
+  loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
+  test_loader = DataLoader(test_dataset, batch_size=8, shuffle=False)
+
+  # Scheduler for changing learning rate
+  scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+    optimizer,
+    mode="min",
+    factor=0.8,
+    patience=5,  # wait 5 epochs with no improvement
+  )
+
+  for epoch in range(epochs):
+    loss, acc = train_one_epoch_ewc_second_session(model, loader, optimizer, device, criterion, task_classes, lambda_ewc,
+                                                   ewc)
+    current_lr = optimizer.param_groups[0]['lr']
+    scheduler.step(loss)
+    print(f"  Epoch {epoch + 1}: loss={loss:.4f}, acc={acc:.4f}, lr={current_lr:.4f}")
+    history['training_loss'].append(loss)
+    history['training_accuracy'].append(acc)
+
+    test_loss, test_acc = trainer_evaluate(model, test_dataset, criterion)
+    history['testing_loss'].append(test_loss)
+    history['testing_accuracy'].append(test_acc)
+
+    debug_predictions(model, test_dataset, device)
+
+  return model, history
+
+

@@ -26,8 +26,7 @@ if __name__ == "__main__":
 
     context_datasets = [
         ConcatDataset([substance0_train, substance1_train]),
-        substance2_train,
-        substance3_train
+        ConcatDataset([substance2_train, substance3_train])
     ]
 
     test_datasets = [

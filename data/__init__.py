@@ -10,7 +10,9 @@ synthetic_k0_E0 = Path(r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning
 synthetic_k0_E0_Ru = Path(r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_Ru_processed")
 
 synthetic_k0_E0_joint = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_joint_datasets"
+synthetic_k0_E0_without_augmentation_joint = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_joint_without_augmentation"
 synthetic_k0_E0_Ru_join = r"C:\Users\Public\Desktop\Praktyki IChF\ContinualLearning\data\Synthetic_data_k0_E0_Ru_joint_datasets"
+
 
 
 def load_substance(path):

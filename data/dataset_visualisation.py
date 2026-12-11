@@ -4,7 +4,7 @@ from data import load_substance, synthetic_k0_E0_Ru
 from analysis.plotting import set_standard_plot_params
 from data import synthetic_k0_E0
 
-data_path = synthetic_k0_E0_Ru
+data_path = synthetic_k0_E0
 titles = ['A', 'B', 'C', 'D']
 
 set_standard_plot_params()
